@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iglasshover — liquid glass lens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff; --ink: #111; --soft: #f4f4f2; --line: rgba(0,0,0,.1); }
+  html.dark { --bg: #0c0c0c; --ink: #f1f1f1; --soft: #171717; --line: rgba(255,255,255,.12); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 Geist, ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.5px; }
+  main { width: min(980px, 88%); margin: 0 auto; padding: 96px 0 120px; }
+  h1 { margin: 0; font-size: clamp(52px, 10vw, 128px); font-weight: 500; letter-spacing: -0.05em; line-height: .95; }
+  .lede { margin: 22px 0 0; letter-spacing: -1px; font-size: clamp(18px, 2.2vw, 24px); opacity: .6; max-width: 30ch; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .pill { background: var(--ink); color: var(--bg); border-radius: 99px; padding: 13px 24px; font-size: 15px; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+  .pill.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  code { font: 14px "Geist Mono", ui-monospace, Menlo, monospace; letter-spacing: 0; background: var(--soft); padding: 12px 16px; border-radius: 12px; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 72px; }
+  .card { border-radius: 22px; padding: 22px; min-height: 190px; display: grid; align-content: end; gap: 4px; color: #fff; }
+  .card b { font-size: 22px; font-weight: 500; letter-spacing: -1px; }
+  .card span { font-size: 14px; opacity: .8; }
+  .c1 { background: #ff5a36; } .c2 { background: #2f6bff; } .c3 { background: #111; }
+  html.dark .c3 { background: #f1f1f1; color: #111; }
+  svg.wave { display: block; width: 100%; height: 150px; margin-top: 64px; }
+  h2 { margin: 72px 0 12px; font-size: clamp(30px, 4.4vw, 48px); font-weight: 500; letter-spacing: -0.035em; }
+  p { margin: 0 0 14px; max-width: 62ch; opacity: .7; }
+  .panel { position: fixed; right: 18px; bottom: 18px; width: 250px; padding: 16px; border-radius: 18px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; z-index: 10; }
+  .panel label { display: grid; grid-template-columns: 62px 1fr 34px; align-items: center; gap: 8px; padding: 3px 0; }
+  .panel input { width: 100%; accent-color: var(--ink); }
+  .panel output { text-align: right; opacity: .55; font-variant-numeric: tabular-nums; }
+  .panel small { display: block; margin-bottom: 8px; opacity: .55; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .panel { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>liquid glass,<br>on hover.</h1>
+  <p class="lede">A lens that follows the mouse and bends the real page under it.</p>
+  <div class="row">
+    <a class="pill" href="https://github.com/khizaralamk/iglasshover">GitHub</a>
+    <button class="pill ghost" id="theme">Dark / light</button>
+  </div>
+  <div class="row"><code>npm i github:khizaralamk/iglasshover</code></div>
+
+  <div class="grid">
+    <div class="card c1"><b>Chrome &amp; Edge</b><span>SVG backdrop filter</span></div>
+    <div class="card c2"><b>Safari &amp; Firefox</b><span>WebGL, same look</span></div>
+    <div class="card c3"><b>Zero dependencies</b><span>One call to start</span></div>
+  </div>
+
+  <svg class="wave" viewBox="0 0 980 150" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a36"/><stop offset=".5" stop-color="#e8336d"/><stop offset="1" stop-color="#2f6bff"/></linearGradient></defs>
+    <path d="M0 90 C 120 10, 240 140, 380 80 S 620 10, 760 90 S 920 130, 980 50" stroke="url(#wg)" stroke-width="14" stroke-linecap="round"/>
+  </svg>
+
+  <h2>Move the mouse around.</h2>
+  <p>The middle of the lens magnifies. The rim pulls the page round its edge, and red, green and blue bend by slightly different amounts there, so the rainbow comes from your own content.</p>
+  <p>Text, colours, images, SVG and canvases all show through. Scroll, resize, switch the theme: the lens keeps up.</p>
+  <p>Use the panel in the corner to change the glass while you watch. Every slider is one option you can set in code.</p>
+</main>
+
+<div class="panel" id="panel"><small id="which">renderer: …</small></div>
+
+<script src="../dist/iglasshover.global.js"></script>
+<script>
+  const lens = iGlassHover.createGlassLens()
+  document.getElementById('which').textContent = 'renderer: ' + lens.renderer
+  const D = iGlassHover.DEFAULTS
+  const rows = [['size', 120, 420, 10], ['magnify', 1, 3, 0.05], ['bend', -1, 1, 0.05], ['edge', 0.2, 1, 0.05], ['rainbow', 0, 60, 1], ['wobble', 0, 1, 0.05], ['follow', 0.05, 1, 0.05]]
+  const panel = document.getElementById('panel')
+  for (const [k, lo, hi, step] of rows) {
+    const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output')
+    l.append(k, i, o); i.type = 'range'; i.min = lo; i.max = hi; i.step = step; i.value = D[k]; o.textContent = D[k]
+    i.oninput = () => { o.textContent = i.value; lens.set({ [k]: +i.value }) }
+    panel.append(l)
+  }
+  document.getElementById('theme').onclick = () => { document.documentElement.classList.toggle('dark'); lens.refresh() }
+</script>
+</body>
+</html>

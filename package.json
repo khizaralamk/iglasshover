@@ -1,0 +1,72 @@
+{
+  "name": "iglasshover",
+  "version": "0.1.0",
+  "description": "A liquid-glass lens that follows the mouse and bends the real page under it. Works in Chrome, Edge, Safari and Firefox. Zero dependencies.",
+  "keywords": [
+    "liquid glass",
+    "glass",
+    "lens",
+    "hover",
+    "cursor",
+    "magnifier",
+    "webgl",
+    "backdrop-filter",
+    "react",
+    "refraction"
+  ],
+  "author": "Khizar Alam",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khizaralamk/iglasshover.git"
+  },
+  "homepage": "https://github.com/khizaralamk/iglasshover#readme",
+  "bugs": {
+    "url": "https://github.com/khizaralamk/iglasshover/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/iglasshover.global.js",
+  "jsdelivr": "./dist/iglasshover.global.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.js",
+      "require": "./dist/react.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "demo": "npm run build && npx serve . -l 5190",
+    "typecheck": "tsc --noEmit",
+    "prepare": "tsup"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "react": "^18.3.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0"
+  }
+}
