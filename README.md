@@ -4,7 +4,13 @@
 
 **A liquid-glass lens that follows the mouse and bends the real page under it.**
 
-[![npm](https://img.shields.io/npm/v/iglasshover)](https://www.npmjs.com/package/iglasshover) [![license](https://img.shields.io/npm/l/iglasshover)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/iglasshover?color=111&label=npm)](https://www.npmjs.com/package/iglasshover)
+[![provenance](https://img.shields.io/badge/npm-provenance%20verified-2ea44f?logo=npm&logoColor=white)](https://www.npmjs.com/package/iglasshover#provenance)
+[![CI](https://github.com/khizaralamk/iglasshover/actions/workflows/ci.yml/badge.svg)](https://github.com/khizaralamk/iglasshover/actions/workflows/ci.yml)
+[![downloads](https://img.shields.io/npm/dm/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
+[![min+gzip](https://img.shields.io/bundlephobia/minzip/iglasshover?color=111&label=min%2Bgzip)](https://bundlephobia.com/package/iglasshover)
+[![types](https://img.shields.io/npm/types/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
+[![license](https://img.shields.io/npm/l/iglasshover?color=111)](LICENSE)
 
 Works in Chrome, Edge, Safari and Firefox · Zero dependencies · ~25 KB · Vanilla JS + React
 
@@ -31,10 +37,13 @@ It is your real page inside the lens: text, colours, images, SVG and canvases. N
 - [Quick start](#quick-start)
 - [Options](#options)
 - [API](#api)
+- [Step-by-step guide](#step-by-step-guide)
 - [Recipes](#recipes)
 - [Browser support](#browser-support)
 - [How it works](#how-it-works)
 - [Limits](#limits)
+- [Troubleshooting](#troubleshooting)
+- [Trust and security](#trust-and-security)
 - [Develop](#develop)
 - [License](#license)
 
@@ -142,6 +151,51 @@ In React, props are live: change a prop and the lens updates. Pass `refreshKey` 
 <GlassLens refreshKey={theme} />
 ```
 
+## Step-by-step guide
+
+**1. Install it**
+
+```bash
+npm i iglasshover
+```
+
+**2. Start it once, when your page loads**
+
+```js
+import { createGlassLens } from 'iglasshover'
+
+const lens = createGlassLens()
+```
+
+Move the mouse. You should see the lens. If you don't, check [Troubleshooting](#troubleshooting).
+
+**3. Tune the look**
+
+Open the [playground](demo/index.html) (`npm run demo`), drag the sliders until you like it, then copy the numbers:
+
+```js
+const lens = createGlassLens({ size: 320, magnify: 1.6, rainbow: 12, wobble: 0.4 })
+```
+
+**4. Tell it about changes it cannot see**
+
+The lens notices DOM changes, scrolling, animations and hovers by itself. It cannot notice a pure CSS switch such as a theme class on `<html>`. Call `refresh()` after those:
+
+```js
+toggleTheme()
+lens.refresh()
+```
+
+**5. Clean up when you leave**
+
+In a single-page app, remove the lens when the page that owns it goes away:
+
+```js
+lens.destroy()
+```
+
+In React, `<GlassLens />` does steps 2 and 5 for you.
+
 ## Recipes
 
 **A button that turns it on and off**
@@ -204,6 +258,25 @@ These apply to the WebGL engine (Safari and Firefox). Chromium has none of them.
 
 The page itself is never changed. Only the picture inside the lens is simpler.
 
+## Troubleshooting
+
+| Problem | Fix |
+| ------- | --- |
+| No lens at all | It only shows for a mouse or trackpad. Touch screens have no hover, so it stays off. |
+| Lens is behind a modal or menu | Raise `zIndex`, or lower it if the lens covers something it should not. |
+| Lens shows old content after a theme switch | Call `lens.refresh()` (React: change `refreshKey`). |
+| A picture is missing inside the lens in Safari / Firefox | The image is from another site without CORS headers. Host it yourself or add `crossorigin="anonymous"` with CORS enabled. |
+| Gradient backgrounds are flat inside the lens in Safari / Firefox | See [Limits](#limits). Use a solid colour or an `<img>` behind that area. |
+| `window is not defined` in Next.js / SSR | Create the lens in the browser only: inside `useEffect`, or use `<GlassLens />` in a `'use client'` component. |
+| The page feels heavy with a huge lens | Lower `size`, or set `rainbow: 0` and `wobble: 0`. |
+
+## Trust and security
+
+- **Zero dependencies.** Nothing else is installed with it.
+- **No network, no tracking.** The lens never sends or stores anything. It only reads the page it runs on.
+- **Verified builds.** From v0.1.1 on, releases are published from this repository by GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements). On the npm page, the green check next to the version links the package to the exact commit and workflow that built it. No publish token exists.
+- **Open source.** MIT licensed. Every source file is in [`src/`](src) and the build is one command.
+
 ## Develop
 
 ```bash
@@ -219,6 +292,12 @@ npm run demo        # builds, then serves the demo at http://localhost:5190/demo
 | `npm run dev`       | Rebuild on every change. |
 | `npm run typecheck` | Check types. |
 | `npm run demo`      | Build and open the playground with live sliders. |
+
+### Releasing
+
+1. Bump `version` in `package.json` and commit.
+2. Create a GitHub release with a tag like `v0.1.1`.
+3. The `Publish to npm` workflow builds, publishes and signs it.
 
 Issues and pull requests are welcome.
 
