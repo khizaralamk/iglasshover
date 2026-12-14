@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /** What both renderers (SVG backdrop and WebGL) expose to the controller in index.ts. */
 export interface LensRenderer {
   kind: 'svg' | 'webgl'

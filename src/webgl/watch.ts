@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 import type { HotAreas, TileGrid } from './tiles'
 
 /* Keeps the tile cache honest: DOM mutations, CSS animations/transitions, hovers and clicks mark the

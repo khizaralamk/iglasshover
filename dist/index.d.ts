@@ -1,8 +1,19 @@
-import { G as GlassOptions } from './options-HJVjgz72.js';
-export { D as DEFAULTS } from './options-HJVjgz72.js';
+import { G as GlassOptions } from './options-DhKY_S6s.js';
+export { D as DEFAULTS } from './options-DhKY_S6s.js';
 
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /** Only Chromium browsers can run an SVG filter as a backdrop-filter. Everyone else gets the WebGL lens. */
 declare function supportsSvgBackdrop(): boolean;
+
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 
 interface GlassLens {
     /** 'svg' (Chromium backdrop filter), 'webgl' (Safari, Firefox) or 'none' (touch device / no WebGL). */

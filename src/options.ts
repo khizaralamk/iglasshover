@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /** Look and feel of the lens. Every field is optional when you pass options in. */
 export interface GlassOptions {
   /** Lens width in px at a 1440px-wide window (it scales with the window). Default 420. */

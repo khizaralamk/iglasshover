@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /* The glass, per pixel. The page under the lens is a texture (tex); toff is where this canvas sits on it.
    Inside the pill: magnify by S, and near the rim push samples along the outward normal (a thick drop's
    edge). Five weighted samples at slightly different pushes split red, green and blue: the rainbow comes

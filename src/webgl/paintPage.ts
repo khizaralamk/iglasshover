@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /* Paints the live DOM inside a viewport rectangle into a 2D canvas: background colours (with rounded corners
    and soft box-shadows), borders, images (object-fit: cover), 2D canvases, inline SVG shapes (fills, strokes,
    linear gradients, dashes, CSS mask fades), text (wrapped word by word) and simple ::before/::after boxes.

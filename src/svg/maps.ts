@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 import { PILL, type GlassOptions } from '../options'
 
 /** Two displacement maps for a pill of u px per unit: `mag` (magnify + bend at the rim) and `rim`

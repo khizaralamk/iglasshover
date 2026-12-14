@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /** The lens follows the mouse with a little lag and stretches along its path (jelly wobble). */
 export class Follower {
   x = 0; y = 0; tx = 0; ty = 0; a = 0; to = 0

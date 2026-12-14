@@ -1,3 +1,8 @@
+/**
+ * iglasshover — liquid-glass lens that follows the mouse
+ * Copyright (c) 2026 Khizar Alam (https://khizaralamk.com)
+ * Released under the MIT License. https://github.com/khizaralamk/iglasshover
+ */
 /* The page under the glass is kept on the GPU as a screen-sized texture made of 256px tiles. A tile is
    painted and uploaded only when it first comes under the glass or the page changed there, so moving the
    lens over a still page costs almost nothing. */
