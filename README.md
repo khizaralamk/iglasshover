@@ -23,7 +23,7 @@ Move the mouse and a pill of glass follows it over your whole page.
 
 It is your real page inside the lens: text, colours, images, SVG and canvases. Nothing to screenshot, nothing to configure.
 
-Works in Chrome, Edge, Safari and Firefox. No dependencies, about 25 KB. I built it for my own site, [khizaralamk.com](https://khizaralamk.com).
+Works in Chrome, Edge, Safari and Firefox. No dependencies, no install scripts, about 25 KB. I built it for my own site, [khizaralamk.com](https://khizaralamk.com).
 
 ## Install
 
@@ -91,6 +91,7 @@ createGlassLens({ size: 320, magnify: 1.6, rainbow: 12, wobble: 0.4 })
 | `wobble`     | `0.55`          | Jelly stretch when it moves fast, 0 to 1. |
 | `follow`     | `0.2`           | How closely it trails the mouse. `1` sticks to it. |
 | `enabled`    | `true`          | Switch it off without removing it. |
+| `lowPower`   | auto            | Start in the light mode: no colour split, lower resolution. On by default only for very small machines. |
 | `responsive` | `true`          | Gets smaller on small windows. |
 | `zIndex`     | `2147483000`    | Where it sits in the stack. |
 | `root`       | `document.body` | The part of the page that shows in the lens (Safari and Firefox). |
@@ -127,6 +128,18 @@ In React the props are live, and you can pass `refreshKey` for the same thing:
 <GlassLens refreshKey={theme} />
 ```
 
+## Slow machines
+
+The lens times its own frames. If a machine can't hold about 30 frames a second while the lens moves, it steps down by itself: first it drops the colour split, then it lowers its resolution or switches engine. You don't have to do anything.
+
+If you already know your visitors are on weak hardware, start light:
+
+```js
+createGlassLens({ lowPower: true, size: 280 })
+```
+
+A smaller `size` helps the most. The work grows with the area of the lens.
+
 ## Browsers
 
 | Browser                         | How it runs |
@@ -152,7 +165,7 @@ Your page itself is never touched. It's only the picture inside the lens that's 
 - **It's behind my modal.** Raise `zIndex`.
 - **Old colours after switching theme.** Call `lens.refresh()`.
 - **`window is not defined`.** You're on the server. Create it inside `useEffect`, or use `<GlassLens />` in a client component.
-- **Feels heavy.** Make `size` smaller, or set `rainbow` and `wobble` to `0`.
+- **Feels heavy.** It should step down by itself after a second. You can also make `size` smaller or pass `lowPower: true`.
 
 ## Run it locally
 

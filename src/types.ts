@@ -13,4 +13,6 @@ export interface LensRenderer {
   /** The page changed in a way the lens can't see (theme switch, route change): repaint. */
   refresh(): void
   destroy(): void
+  /** Set by the controller: called when this renderer has no cheaper mode left and still can't keep up. */
+  onSlow?: () => void
 }

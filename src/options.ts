@@ -21,6 +21,8 @@ export interface GlassOptions {
   follow: number
   /** Turn the lens off without destroying it. Default true. */
   enabled: boolean
+  /** Start in the light mode (no colour split, lower resolution) instead of waiting for the lens to notice a slow machine. Default: on for devices that report 2 cores or 2 GB or less. */
+  lowPower: boolean
   /** Scale the lens with the window width (clamped 0.45..1.15 of 1440px). Default true. */
   responsive: boolean
   /** Element whose content the WebGL path paints. Default document.body. */
@@ -33,6 +35,13 @@ export interface GlassOptions {
   renderer: 'auto' | 'svg' | 'webgl'
 }
 
+/** Very small machines say so themselves; everything else is measured while the lens runs (see pace.ts). */
+function weak() {
+  if (typeof navigator === 'undefined') return false
+  const n = navigator as Navigator & { deviceMemory?: number }
+  return (n.hardwareConcurrency || 8) <= 2 || (n.deviceMemory || 8) <= 2
+}
+
 export const DEFAULTS: GlassOptions = {
   size: 420,
   magnify: 1.4,
@@ -42,6 +51,7 @@ export const DEFAULTS: GlassOptions = {
   wobble: 0.55,
   follow: 0.2,
   enabled: true,
+  lowPower: weak(),
   responsive: true,
   root: () => document.body,
   zIndex: 2147483000,

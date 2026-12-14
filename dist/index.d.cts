@@ -1,5 +1,5 @@
-import { G as GlassOptions } from './options-DhKY_S6s.cjs';
-export { D as DEFAULTS } from './options-DhKY_S6s.cjs';
+import { G as GlassOptions } from './options-CE05_0pi.cjs';
+export { D as DEFAULTS } from './options-CE05_0pi.cjs';
 
 /**
  * iglasshover — liquid-glass lens that follows the mouse

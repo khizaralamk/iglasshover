@@ -1,6 +1,6 @@
 {
   "name": "iglasshover",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "A liquid-glass lens that follows the mouse and bends the real page under it. Works in Chrome, Edge, Safari and Firefox. Zero dependencies.",
   "keywords": [
     "liquid glass",
@@ -53,8 +53,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "demo": "npm run build && npx serve . -l 5190",
-    "typecheck": "tsc --noEmit",
-    "prepare": "tsup"
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": ">=17"

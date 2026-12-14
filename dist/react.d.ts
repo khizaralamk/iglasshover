@@ -1,4 +1,4 @@
-import { G as GlassOptions } from './options-DhKY_S6s.js';
+import { G as GlassOptions } from './options-CE05_0pi.js';
 
 type GlassLensProps = Partial<GlassOptions> & {
     /** Change this value (theme, route) to make the lens repaint the page. */

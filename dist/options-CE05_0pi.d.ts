@@ -21,6 +21,8 @@ interface GlassOptions {
     follow: number;
     /** Turn the lens off without destroying it. Default true. */
     enabled: boolean;
+    /** Start in the light mode (no colour split, lower resolution) instead of waiting for the lens to notice a slow machine. Default: on for devices that report 2 cores or 2 GB or less. */
+    lowPower: boolean;
     /** Scale the lens with the window width (clamped 0.45..1.15 of 1440px). Default true. */
     responsive: boolean;
     /** Element whose content the WebGL path paints. Default document.body. */

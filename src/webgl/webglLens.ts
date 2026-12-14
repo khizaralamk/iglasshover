@@ -6,6 +6,7 @@
 import { PILL, unitPx, resolveRoot, type GlassOptions } from '../options'
 import { Follower } from '../motion'
 import type { LensRenderer } from '../types'
+import { Pace } from '../pace'
 import { FS, VS } from './shader'
 import { paintPage, paintedLive } from './paintPage'
 import { T, TileGrid, HotAreas } from './tiles'
@@ -65,6 +66,8 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
 
   const f = new Follower()
   let raf = 0, idleRaf = 0, lastScroll = 0, dead = false, lost = false
+  let maxDpr = o.lowPower ? 1 : 2 // sharpness cap; lowered when the machine can't keep up
+  const pace = new Pace()
   const wake = () => { if (!raf && !dead && !lost) raf = requestAnimationFrame(frame) }
   // when calm, paint the rest of the screen ahead of time, nearest the lens first, ~4ms per frame
   const idle = () => { if (!idleRaf && !dead && !lost) idleRaf = requestAnimationFrame(idleStep) }
@@ -82,6 +85,7 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
   function frame(now: number) {
     raf = 0
     if (dead || lost) return
+    if (pace.tick(now) && maxDpr > 1) maxDpr = maxDpr > 1.5 ? 1.5 : 1 // fewer pixels to paint, upload and shade
     const moving = f.step(o.wobble, o.follow)
     const u0 = unitPx(o), u = u0 * f.scale
     const hx = PILL.hx * u, hy = PILL.hy * u, rr = Math.min(hx, hy)
@@ -90,7 +94,7 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     const pad = Math.ceil(PILL.hy * u0 * o.edge * Math.abs(o.bend) + o.rainbow + 30)
     const ex = Math.ceil(PILL.hx * u0 * smax), ey = Math.ceil(PILL.hy * u0 * smax)
     const reg = { x: Math.floor(f.x - ex - pad), y: Math.floor(f.y - ey - pad), w: (ex + pad) * 2, h: (ey + pad) * 2 }
-    const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(reg.w * dpr), H = Math.round(reg.h * dpr)
+    const dpr = Math.min(maxDpr, devicePixelRatio || 1), W = Math.round(reg.w * dpr), H = Math.round(reg.h * dpr)
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; cv.style.width = reg.w + 'px'; cv.style.height = reg.h + 'px' }
     cv.style.transform = `translate(${reg.x}px, ${reg.y}px)`
     let live = false
@@ -127,6 +131,7 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     if (f.a > 0.01) gl.drawArrays(gl.TRIANGLES, 0, 3)
     const busy = moving || now - lastScroll < 250 || (f.a > 0.5 && (hot.any(now) || live))
     raf = busy && (f.a > 0.01 || f.to > 0) ? requestAnimationFrame(frame) : 0
+    if (!raf) pace.rest()
   }
 
   const onScroll = () => { lastScroll = performance.now(); grid.dirtyAll(); wake() }

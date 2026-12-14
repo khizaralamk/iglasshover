@@ -33,8 +33,19 @@ export function createGlassLens(options: Partial<GlassOptions> = {}): GlassLens 
     const svg = o.renderer === 'svg' || (o.renderer === 'auto' && supportsSvgBackdrop())
     return svg ? svgLens(o) : webglLens(o)
   }
-  let r = pick()
-  const move = (e: PointerEvent) => { if (e.pointerType === 'mouse' && o.enabled) r?.move(e.clientX, e.clientY) }
+  let r = pick(), mx = -1, my = -1
+  // In auto mode, a Chromium machine too slow for the SVG filter (it runs on the CPU) moves to the WebGL lens.
+  const arm = () => {
+    if (!r || r.kind !== 'svg' || o.renderer !== 'auto') return
+    r.onSlow = () => {
+      const next = webglLens(o)
+      if (!next) return
+      r?.destroy(); r = next
+      if (mx >= 0) r.move(mx, my)
+    }
+  }
+  arm()
+  const move = (e: PointerEvent) => { if (e.pointerType === 'mouse' && o.enabled) { mx = e.clientX; my = e.clientY; r?.move(mx, my) } }
   const out = () => r?.hide()
   addEventListener('pointermove', move, { passive: true })
   document.documentElement.addEventListener('pointerleave', out)
@@ -44,7 +55,7 @@ export function createGlassLens(options: Partial<GlassOptions> = {}): GlassLens 
     set(next) {
       const before = o.renderer
       Object.assign(o, next)
-      if (next.renderer && next.renderer !== before) { r?.destroy(); r = pick() } else r?.update()
+      if (next.renderer && next.renderer !== before) { r?.destroy(); r = pick(); arm() } else r?.update()
       if (!o.enabled) r?.hide()
     },
     refresh() { r?.refresh() },
