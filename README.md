@@ -94,12 +94,12 @@ Every option is optional. Pass them to `createGlassLens({ ... })` or as props on
 
 | Option       | Type                           | Default         | What it changes |
 | ------------ | ------------------------------ | --------------- | --------------- |
-| `size`       | `number`                       | `240`           | Lens width in px (at a 1440px-wide window). |
-| `magnify`    | `number`                       | `1.75`          | Zoom in the middle. `1` = no zoom. |
+| `size`       | `number`                       | `420`           | Lens width in px (at a 1440px-wide window). |
+| `magnify`    | `number`                       | `1.4`           | Zoom in the middle. `1` = no zoom. |
 | `bend`       | `number`                       | `-0.55`         | How hard the rim bends the page. Negative bulges outward, positive pulls inward. |
 | `edge`       | `number` `0..1`                | `0.75`          | How deep the rim reaches into the lens. |
-| `rainbow`    | `number`                       | `30`            | Colour split at the rim, in px. `0` = none. |
-| `wobble`     | `number` `0..1`                | `0.5`           | Jelly stretch while moving. `0` = stiff. |
+| `rainbow`    | `number`                       | `4`             | Colour split at the rim, in px. `0` = none. |
+| `wobble`     | `number` `0..1`                | `0.55`          | Jelly stretch while moving. `0` = stiff. |
 | `follow`     | `number` `0.05..1`             | `0.2`           | How tightly it trails the mouse. `1` = glued to it. |
 | `enabled`    | `boolean`                      | `true`          | Turn the lens off without removing it. |
 | `responsive` | `boolean`                      | `true`          | Shrink on narrow windows, grow a little on wide ones. |

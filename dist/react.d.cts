@@ -1,4 +1,4 @@
-import { G as GlassOptions } from './options-CMtSiPXZ.cjs';
+import { G as GlassOptions } from './options-HJVjgz72.cjs';
 
 type GlassLensProps = Partial<GlassOptions> & {
     /** Change this value (theme, route) to make the lens repaint the page. */

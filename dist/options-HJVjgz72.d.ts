@@ -1,16 +1,16 @@
 /** Look and feel of the lens. Every field is optional when you pass options in. */
 interface GlassOptions {
-    /** Lens width in px at a 1440px-wide window (it scales with the window). Default 240. */
+    /** Lens width in px at a 1440px-wide window (it scales with the window). Default 420. */
     size: number;
-    /** Magnification in the middle. 1 = none. Default 1.75. */
+    /** Magnification in the middle. 1 = none. Default 1.4. */
     magnify: number;
     /** How hard the rim bends the page. Negative bulges outward. Default -0.55. */
     bend: number;
     /** How deep the rim reaches, 0..1 of the lens height. Default 0.75. */
     edge: number;
-    /** Colour split at the rim, px. Default 30. */
+    /** Colour split at the rim, px. Default 4. */
     rainbow: number;
-    /** Jelly stretch while moving, 0..1. Default 0.5. */
+    /** Jelly stretch while moving, 0..1. Default 0.55. */
     wobble: number;
     /** How tightly the lens trails the mouse, 0.05 (lazy) .. 1 (glued). Default 0.2. */
     follow: number;

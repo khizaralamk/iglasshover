@@ -1,5 +1,5 @@
-import { G as GlassOptions } from './options-CMtSiPXZ.js';
-export { D as DEFAULTS } from './options-CMtSiPXZ.js';
+import { G as GlassOptions } from './options-HJVjgz72.js';
+export { D as DEFAULTS } from './options-HJVjgz72.js';
 
 /** Only Chromium browsers can run an SVG filter as a backdrop-filter. Everyone else gets the WebGL lens. */
 declare function supportsSvgBackdrop(): boolean;
