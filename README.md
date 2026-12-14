@@ -4,6 +4,8 @@
 
 **A liquid-glass lens that follows the mouse and bends the real page under it.**
 
+[![npm](https://img.shields.io/npm/v/iglasshover)](https://www.npmjs.com/package/iglasshover) [![license](https://img.shields.io/npm/l/iglasshover)](LICENSE)
+
 Works in Chrome, Edge, Safari and Firefox · Zero dependencies · ~25 KB · Vanilla JS + React
 
 ![iglasshover lens magnifying a headline](docs/preview.png)
@@ -39,13 +41,13 @@ It is your real page inside the lens: text, colours, images, SVG and canvases. N
 ## Install
 
 ```bash
-npm i github:khizaralamk/iglasshover
+npm i iglasshover
 ```
 
 Or with a script tag, no build step:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/khizaralamk/iglasshover/dist/iglasshover.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/iglasshover/dist/iglasshover.global.js"></script>
 ```
 
 ## Quick start
@@ -82,7 +84,7 @@ Put `<GlassLens />` once, anywhere. It renders nothing itself.
 ### Script tag
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/khizaralamk/iglasshover/dist/iglasshover.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/iglasshover/dist/iglasshover.global.js"></script>
 <script>
   const lens = iGlassHover.createGlassLens({ size: 260 })
 </script>
