@@ -14,6 +14,7 @@ export class Follower {
 
   /** Advance one frame. Returns true while anything is still moving. */
   step(wobble: number, follow = 0.2) {
+    follow = Math.min(1, Math.max(0.02, follow)) // a bad value must not freeze or overshoot the lens
     const nx = this.x + (this.tx - this.x) * follow, ny = this.y + (this.ty - this.y) * follow
     this.vx += (nx - this.x - this.vx) * 0.3; this.vy += (ny - this.y - this.vy) * 0.3
     this.x = nx; this.y = ny; this.a += (this.to - this.a) * 0.16

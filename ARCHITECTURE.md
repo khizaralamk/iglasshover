@@ -63,3 +63,13 @@ The frame loop stops when nothing moves. An idle lens costs nothing.
 ## Adding support for more CSS in the lens
 
 Everything the WebGL lens can show lives in `paintPage.ts`. To support a new thing (say, linear-gradient backgrounds), read it from `getComputedStyle` in `walk()` and draw it with the 2D context. Keep it cheap: this runs per tile.
+
+## Performance rules the code keeps
+
+- **Idle means zero work.** Both frame loops stop when nothing moves. The lens's own canvas is excluded from the mutation watcher, otherwise moving it would count as a page change and the loop would never stop.
+- **One page walk per frame when several tiles are stale.** Each tile costs a walk of the DOM, so with more than two to do the lens area is painted once, and the idle step fills the tiles afterwards.
+- **No per-frame allocations.** One scratch layer is reused for masked canvases and SVGs; the font metrics cache is capped.
+- **Bounded lists.** Hot areas are pruned and capped even while the lens is hidden or disabled.
+- **Batching.** A mutation batch touching more than 60 elements repaints everything instead of measuring each one.
+- **Recovery.** A lost WebGL context is rebuilt; `destroy()` releases the context straight away and nothing runs after it.
+- **Server-safe import.** Nothing touches `document` until `createGlassLens()` is called.

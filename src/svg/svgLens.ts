@@ -23,8 +23,12 @@ export function svgLens(o: GlassOptions): LensRenderer {
   Object.assign(rimEl.style, { position: 'absolute', borderRadius: '999px', boxShadow: 'inset 1.5px 1.5px 0 rgba(255,255,255,.85), inset -1px -1px 0 rgba(0,0,0,.12)' })
   document.body.append(svg, el)
 
-  let m = buildMaps(unitPx(o), o)
+  let m = buildMaps(unitPx(o), o), key = ''
+  // the maps are a per-pixel loop plus two PNG encodes: only redo them when something they depend on changed
   const build = () => {
+    const k = [unitPx(o), o.magnify, o.bend, o.edge, o.rainbow].join()
+    if (k === key) return
+    key = k
     m = buildMaps(unitPx(o), o)
     const C = o.rainbow * (unitPx(o) / (240 / 2.8))
     svg.innerHTML = `<filter id="${id}" x="0" y="0" width="${m.W}" height="${m.H}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
@@ -53,7 +57,8 @@ export function svgLens(o: GlassOptions): LensRenderer {
     el.style.opacity = f.a.toFixed(3)
     raf = moving ? requestAnimationFrame(frame) : 0
   }
-  const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }
+  let dead = false
+  const wake = () => { if (!raf && !dead) raf = requestAnimationFrame(frame) }
   let rt = 0
   const onResize = () => { clearTimeout(rt); rt = window.setTimeout(build, 150) }
   addEventListener('resize', onResize)
@@ -64,6 +69,6 @@ export function svgLens(o: GlassOptions): LensRenderer {
     hide() { f.hide(); wake() },
     update() { build(); wake() },
     refresh() { /* the browser repaints the backdrop itself */ },
-    destroy() { cancelAnimationFrame(raf); clearTimeout(rt); removeEventListener('resize', onResize); svg.remove(); el.remove() },
+    destroy() { dead = true; cancelAnimationFrame(raf); clearTimeout(rt); removeEventListener('resize', onResize); svg.remove(); el.remove() },
   }
 }

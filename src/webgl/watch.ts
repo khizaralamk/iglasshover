@@ -7,23 +7,30 @@ import type { HotAreas, TileGrid } from './tiles'
 
 /* Keeps the tile cache honest: DOM mutations, CSS animations/transitions, hovers and clicks mark the
    affected screen areas stale. Returns a stop function. */
-export function watchPage(getRoot: () => Element, grid: TileGrid, hot: HotAreas, wake: () => void) {
+export function watchPage(getRoot: () => Element, grid: TileGrid, hot: HotAreas, wake: () => void, ignore: Set<Element>) {
   const last = new WeakMap<Element, DOMRect>()
   const mark = (el: Element, m = 40) => {
     const b = el.getBoundingClientRect(), was = last.get(el)
     if (b.width || b.height) { grid.dirtyRect(b.left - m, b.top - m, b.width + m * 2, b.height + m * 2); last.set(el, b) }
     if (was) grid.dirtyRect(was.left - m, was.top - m, was.width + m * 2, was.height + m * 2)
   }
+  // One layout read per changed element per batch. A page that changes hundreds of elements at once
+  // (a big list re-rendering) is cheaper to repaint whole than to measure piece by piece.
+  const MANY = 60
   const mo = new MutationObserver((ms) => {
-    let any = false
+    const seen = new Set<Element>()
     for (const m of ms) {
       const el = (m.target.nodeType === 1 ? m.target : m.target.parentElement) as Element | null
-      if (!el) continue
+      if (!el || ignore.has(el)) continue // the lens moving itself is not a page change
       // an attribute re-set to the same value changes nothing
       if (m.type === 'attributes' && m.attributeName && m.oldValue === el.getAttribute(m.attributeName)) continue
-      mark(el); hot.heat(el); any = true
+      seen.add(el)
+      if (seen.size > MANY) break
     }
-    if (any) wake()
+    if (!seen.size) return
+    if (seen.size > MANY) grid.dirtyAll()
+    else for (const el of seen) { mark(el); hot.heat(el) }
+    wake()
   })
   let root = getRoot()
   const observe = () => mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeOldValue: true })

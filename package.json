@@ -1,6 +1,6 @@
 {
   "name": "iglasshover",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A liquid-glass lens that follows the mouse and bends the real page under it. Works in Chrome, Edge, Safari and Firefox. Zero dependencies.",
   "keywords": [
     "liquid glass",

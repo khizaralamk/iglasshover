@@ -28,6 +28,17 @@ function maskStops(m: string) {
   return stops.length > 1 ? { dir, stops } : null
 }
 
+// One reusable off-screen layer for masked canvases and SVGs (never used by two things at once).
+let layer: HTMLCanvasElement // made on first use, so importing this file on a server is safe
+function scratch(w: number, h: number) {
+  layer ||= document.createElement('canvas')
+  if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h }
+  const lg = layer.getContext('2d')!
+  lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalAlpha = 1; lg.globalCompositeOperation = 'source-over'; lg.setLineDash([])
+  lg.clearRect(0, 0, w, h)
+  return lg
+}
+
 // Set by paintPage: true when the region held a canvas (a video-like canvas, a chart), which can change on its own.
 let live = false
 export const paintedLive = () => live
@@ -44,6 +55,8 @@ export function paintPage(g: CanvasRenderingContext2D, root: Element, r: R, dpr:
     const b = el.getBoundingClientRect()
     // whole sections off the glass are skipped without reading their styles (keeps this cheap per frame)
     if (!hit(b, r) && (el.tagName === 'SECTION' || el.tagName === 'NAV')) return
+    // a leaf that is off the region has nothing to draw: skip it before the (costly) style read
+    if (!top && !el.firstChild && b.width > 0 && !hit(b, r)) return
     const cs = getComputedStyle(el)
     if (cs.display === 'none' || cs.visibility === 'hidden') return
     if (!top && cs.position === 'fixed') { later.push([el, op, parseInt(cs.zIndex) || 0]); return }
@@ -108,8 +121,7 @@ export function paintPage(g: CanvasRenderingContext2D, root: Element, r: R, dpr:
           if (!mask) { if (cs.filter && cs.filter !== 'none') g.filter = cs.filter; g.drawImage(el, b.left, b.top, b.width, b.height); g.filter = 'none' }
           else {
             // a canvas with a CSS fade : copy the part under the glass onto a layer, fade it, then draw it
-            const L = document.createElement('canvas'); L.width = g.canvas.width; L.height = g.canvas.height
-            const lg = L.getContext('2d')!
+            const lg = scratch(g.canvas.width, g.canvas.height), L = layer
             lg.setTransform(dpr, 0, 0, dpr, -r.x * dpr, -r.y * dpr); lg.drawImage(el, b.left, b.top, b.width, b.height)
             lg.globalCompositeOperation = 'destination-in'
             const gr = mask.dir === 'x' ? lg.createLinearGradient(b.left, 0, b.right, 0) : lg.createLinearGradient(0, b.top, 0, b.bottom)
@@ -174,7 +186,7 @@ function paintText(g: CanvasRenderingContext2D, t: Text, el: HTMLElement, cs: CS
   ;(g as unknown as { letterSpacing: string }).letterSpacing = cs.letterSpacing === 'normal' ? '0px' : `${parseFloat(cs.letterSpacing) * s}px`
   g.fillStyle = cs.color; g.globalAlpha = o
   let m = metrics.get(font)
-  if (!m) { const mm = g.measureText('Hg'); m = [mm.fontBoundingBoxAscent, mm.fontBoundingBoxDescent]; metrics.set(font, m) }
+  if (!m) { const mm = g.measureText('Hg'); m = [mm.fontBoundingBoxAscent, mm.fontBoundingBoxDescent]; if (metrics.size > 400) metrics.clear(); metrics.set(font, m) } // animated font sizes would grow this forever
   const [A, D] = m
   const range = document.createRange()
   const txt = t.textContent!
@@ -192,8 +204,7 @@ function paintSvg(g: CanvasRenderingContext2D, svg: SVGSVGElement, cs: CSSStyleD
   const mask = maskStops(cs.maskImage || (cs as unknown as { webkitMaskImage: string }).webkitMaskImage || '')
   const sb = svg.getBoundingClientRect()
   // draw onto a layer so the CSS mask (edge fade) can be applied to the whole line
-  const L = document.createElement('canvas'); L.width = g.canvas.width; L.height = g.canvas.height
-  const lg = L.getContext('2d')!
+  const lg = scratch(g.canvas.width, g.canvas.height), L = layer
   for (const p of svg.querySelectorAll<SVGGeometryElement>('path, circle, rect, line, polyline, ellipse')) {
     if (p.closest('defs, clipPath, mask, linearGradient')) continue
     const ps = getComputedStyle(p)

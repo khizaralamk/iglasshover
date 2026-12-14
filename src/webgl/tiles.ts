@@ -43,7 +43,10 @@ export class HotAreas {
     if (!el || !(el instanceof Element)) return
     const b = el.getBoundingClientRect()
     if (b.width * b.height > innerWidth * innerHeight * 0.4) return // a whole section, not a hover effect
-    this.list.push({ x: b.left - 30, y: b.top - 30, w: b.width + 60, h: b.height + 60, until: performance.now() + ms })
+    const now = performance.now()
+    // nobody calls apply() while the lens is hidden or disabled: drop what expired, and never keep more than a handful
+    if (this.list.length >= 48) this.list = this.list.filter((h) => h.until >= now).slice(-24)
+    this.list.push({ x: b.left - 30, y: b.top - 30, w: b.width + 60, h: b.height + 60, until: now + ms })
   }
   /** Drop expired areas, dirty the rest. */
   apply(now: number, grid: TileGrid) {
@@ -52,5 +55,5 @@ export class HotAreas {
       if (h.until < now) this.list.splice(k, 1); else grid.dirtyRect(h.x, h.y, h.w, h.h)
     }
   }
-  get any() { return this.list.length > 0 }
+  any(now: number) { return this.list.some((h) => h.until >= now) }
 }

@@ -23,17 +23,20 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
   const gl: WebGLRenderingContext = ctx
   document.body.appendChild(cv)
 
-  // program
-  const mk = (type: number, code: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, code); gl.compileShader(s); return s }
-  const prog = gl.createProgram()!
-  gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0)
+  // GL state lives in init(), so it can be rebuilt if the browser drops the context (tab in the background, GPU reset)
   const U: Record<string, WebGLUniformLocation | null> = {}
-  for (const n of ['res', 'c', 'st', 'tres', 'toff', 'box', 'gp', 't', 'S', 'band', 'k']) U[n] = gl.getUniformLocation(prog, n)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-  for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v)
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  const init = () => {
+    const mk = (type: number, code: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, code); gl.compileShader(s); return s }
+    const prog = gl.createProgram()!
+    gl.attachShader(prog, mk(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, mk(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+    const al = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0)
+    for (const n of ['res', 'c', 'st', 'tres', 'toff', 'box', 'gp', 't', 'S', 'band', 'k']) U[n] = gl.getUniformLocation(prog, n)
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+    for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v)
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  }
+  init()
 
   const grid = new TileGrid(), hot = new HotAreas(), skip = new Set<Element>([cv])
   const tile = document.createElement('canvas'), tg = tile.getContext('2d')!
@@ -58,17 +61,16 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     bg.setTransform(1, 0, 0, 1, 0, 0); bg.globalAlpha = 1; bg.fillStyle = fill; bg.fillRect(0, 0, W, H)
     paintPage(bg, root, { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, d, skip)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, Math.round(x0 * d), grid.ah - Math.round(y0 * d) - H, gl.RGBA, gl.UNSIGNED_BYTE, big)
-    grid.ok.fill(0) // tiles are stale once the scroll stops
   }
 
   const f = new Follower()
-  let raf = 0, idleRaf = 0, lastScroll = 0
-  const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }
+  let raf = 0, idleRaf = 0, lastScroll = 0, dead = false, lost = false
+  const wake = () => { if (!raf && !dead && !lost) raf = requestAnimationFrame(frame) }
   // when calm, paint the rest of the screen ahead of time, nearest the lens first, ~4ms per frame
-  const idle = () => { if (!idleRaf) idleRaf = requestAnimationFrame(idleStep) }
+  const idle = () => { if (!idleRaf && !dead && !lost) idleRaf = requestAnimationFrame(idleStep) }
   const idleStep = () => {
     idleRaf = 0
-    if (!grid.dpr || performance.now() - lastScroll < 300) return
+    if (dead || lost || !grid.dpr || f.a < 0.01 || performance.now() - lastScroll < 300) return // no pre-painting while the lens is away
     const t0 = performance.now(), ci = f.x / T, cj = f.y / T, todo: [number, number, number][] = []
     for (let j = 0; j < grid.rows; j++) for (let i = 0; i < grid.cols; i++) if (!grid.ok[j * grid.cols + i]) todo.push([i, j, (i - ci) ** 2 + (j - cj) ** 2])
     if (!todo.length) return
@@ -78,6 +80,8 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
   }
 
   function frame(now: number) {
+    raf = 0
+    if (dead || lost) return
     const moving = f.step(o.wobble, o.follow)
     const u0 = unitPx(o), u = u0 * f.scale
     const hx = PILL.hx * u, hy = PILL.hy * u, rr = Math.min(hx, hy)
@@ -101,8 +105,13 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
       else {
         hot.apply(now, grid)
         const { i0, i1, j0, j1 } = grid.span(reg.x, reg.y, reg.w, reg.h)
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * grid.cols + i; if (!grid.ok[n] || grid.live[n]) paintTile(i, j) }
-        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (grid.live[j * grid.cols + i]) live = true
+        let stale = 0
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * grid.cols + i; if (!grid.ok[n] || grid.live[n]) stale++ }
+        // every tile costs one walk of the page. With several to do (first hover, after a big change), one walk
+        // for the whole lens area is cheaper; the tiles themselves are then filled in by the idle step.
+        if (stale > 2) paintDirect(reg)
+        else if (stale) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * grid.cols + i; if (!grid.ok[n] || grid.live[n]) paintTile(i, j) }
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * grid.cols + i; if (grid.live[n] || !grid.ok[n]) live = true } // unfinished tiles keep the loop alive until the idle step has them
         idle()
       }
       const ca = Math.abs(Math.cos(f.angle)), sa = Math.abs(Math.sin(f.angle)), st = f.stretch
@@ -116,15 +125,18 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     if (f.a > 0.01) gl.drawArrays(gl.TRIANGLES, 0, 3)
-    const busy = moving || now - lastScroll < 250 || (f.a > 0.5 && (hot.any || live))
+    const busy = moving || now - lastScroll < 250 || (f.a > 0.5 && (hot.any(now) || live))
     raf = busy && (f.a > 0.01 || f.to > 0) ? requestAnimationFrame(frame) : 0
   }
 
   const onScroll = () => { lastScroll = performance.now(); grid.dirtyAll(); wake() }
   const onResize = () => { grid.dirtyAll(); wake() }
   addEventListener('scroll', onScroll, { passive: true, capture: true }); addEventListener('resize', onResize)
-  const stopWatch = watchPage(() => (root = resolveRoot(o)), grid, hot, () => { if (f.a > 0.01) wake() })
-  document.fonts?.ready.then(() => { grid.dirtyAll(); wake() })
+  const stopWatch = watchPage(() => (root = resolveRoot(o)), grid, hot, () => { if (f.a > 0.01) wake() }, skip)
+  document.fonts?.ready.then(() => { if (!dead) { grid.dirtyAll(); wake() } })
+  const onLost = (e: Event) => { e.preventDefault(); lost = true; cancelAnimationFrame(raf); cancelAnimationFrame(idleRaf); raf = idleRaf = 0 }
+  const onRestored = () => { lost = false; init(); grid.dpr = 0; grid.cols = 0; wake() } // dpr 0 makes fit() reallocate the texture
+  cv.addEventListener('webglcontextlost', onLost); cv.addEventListener('webglcontextrestored', onRestored)
 
   return {
     kind: 'webgl',
@@ -133,7 +145,10 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     update() { grid.dirtyAll(); wake() },
     refresh() { root = resolveRoot(o); grid.dirtyAll(); wake() },
     destroy() {
+      dead = true
       cancelAnimationFrame(raf); cancelAnimationFrame(idleRaf); stopWatch()
+      cv.removeEventListener('webglcontextlost', onLost); cv.removeEventListener('webglcontextrestored', onRestored)
+      gl.getExtension('WEBGL_lose_context')?.loseContext() // free the GPU memory now, not at garbage collection
       removeEventListener('scroll', onScroll, { capture: true }); removeEventListener('resize', onResize); cv.remove()
     },
   }
