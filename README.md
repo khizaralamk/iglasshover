@@ -10,11 +10,11 @@
 [![downloads](https://img.shields.io/npm/dm/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
 [![min+gzip](https://img.shields.io/bundlephobia/minzip/iglasshover?color=111&label=min%2Bgzip)](https://bundlephobia.com/package/iglasshover)
 [![types](https://img.shields.io/npm/types/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
-[![license](https://img.shields.io/npm/l/iglasshover?color=111)](LICENSE)
+[![license](https://img.shields.io/npm/l/iglasshover?color=111)](https://github.com/khizaralamk/iglasshover/blob/main/LICENSE)
 
 Works in Chrome, Edge, Safari and Firefox · Zero dependencies · ~25 KB · Vanilla JS + React
 
-![iglasshover lens magnifying a headline](docs/preview.png)
+![iglasshover lens magnifying a headline](https://raw.githubusercontent.com/khizaralamk/iglasshover/main/docs/preview.png)
 
 </div>
 
@@ -171,7 +171,7 @@ Move the mouse. You should see the lens. If you don't, check [Troubleshooting](#
 
 **3. Tune the look**
 
-Open the [playground](demo/index.html) (`npm run demo`), drag the sliders until you like it, then copy the numbers:
+Open the [playground](https://github.com/khizaralamk/iglasshover/blob/main/demo/index.html) (`npm run demo`), drag the sliders until you like it, then copy the numbers:
 
 ```js
 const lens = createGlassLens({ size: 320, magnify: 1.6, rainbow: 12, wobble: 0.4 })
@@ -244,7 +244,7 @@ There are two engines behind one API.
 
 **Safari and Firefox** cannot do that. So the lens paints the part of your page that is under it into a canvas (backgrounds, borders, images, SVG, text), uploads it to the GPU, and a small shader bends it. The page is cached in 256px tiles, so moving the lens over a still page costs almost nothing. DOM changes, CSS animations, hovers and scrolling mark only the tiles they touch as stale.
 
-More detail in [ARCHITECTURE.md](ARCHITECTURE.md).
+More detail in [ARCHITECTURE.md](https://github.com/khizaralamk/iglasshover/blob/main/ARCHITECTURE.md).
 
 ## Limits
 
@@ -275,7 +275,7 @@ The page itself is never changed. Only the picture inside the lens is simpler.
 - **Zero dependencies.** Nothing else is installed with it.
 - **No network, no tracking.** The lens never sends or stores anything. It only reads the page it runs on.
 - **Verified builds.** From v0.1.1 on, releases are published from this repository by GitHub Actions with [npm provenance](https://docs.npmjs.com/generating-provenance-statements). On the npm page, the green check next to the version links the package to the exact commit and workflow that built it. No publish token exists.
-- **Open source.** MIT licensed. Every source file is in [`src/`](src) and the build is one command.
+- **Open source.** MIT licensed. Every source file is in [`src/`](https://github.com/khizaralamk/iglasshover/tree/main/src) and the build is one command.
 
 ## Develop
 
@@ -303,4 +303,4 @@ Issues and pull requests are welcome.
 
 ## License
 
-[MIT](LICENSE) © Khizar Alam
+[MIT](https://github.com/khizaralamk/iglasshover/blob/main/LICENSE) © Khizar Alam
