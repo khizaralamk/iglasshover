@@ -8,7 +8,7 @@ A liquid glass lens that follows your mouse and bends the page under it.
 [![downloads](https://img.shields.io/npm/dm/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
 [![license](https://img.shields.io/npm/l/iglasshover?color=111)](https://www.npmjs.com/package/iglasshover)
 
-![the lens moving over a headline](https://unpkg.com/iglasshover/docs/preview.gif)
+![the lens over a headline](https://unpkg.com/iglasshover/docs/preview.jpg)
 
 </div>
 
