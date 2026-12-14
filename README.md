@@ -12,13 +12,18 @@ A liquid glass lens that follows your mouse and bends the page under it.
 
 </div>
 
-Hi, I'm Khizar. I built this lens for my own site, [khizaralamk.com](https://khizaralamk.com), and I liked it enough to pull it out so you can use it too.
+## What it does
 
-It's a pill of glass that follows the mouse. The middle zooms in a little, the edge bends whatever is behind it, and you get a thin rainbow at the rim. It shows your real page, not a screenshot, so text, images and colours all move through it live.
+Move the mouse and a pill of glass follows it over your whole page.
 
-The hard part was Safari. Chrome can bend what's behind an element, Safari and Firefox can't. So I wrote a second version for them in WebGL that looks the same. You don't have to care which one runs, it picks by itself.
+- The middle **magnifies** what is under it.
+- The rim **bends** the page round its edge, like the side of a thick water drop.
+- Red, green and blue bend by slightly different amounts at the rim, so the **rainbow comes from your own content**.
+- It **wobbles** like jelly when it moves fast.
 
-No dependencies. About 25 KB.
+It is your real page inside the lens: text, colours, images, SVG and canvases. Nothing to screenshot, nothing to configure.
+
+Works in Chrome, Edge, Safari and Firefox. No dependencies, about 25 KB. I built it for my own site, [khizaralamk.com](https://khizaralamk.com).
 
 ## Install
 
