@@ -1,2 +1,2 @@
 /*! iglasshover | (c) 2026 Khizar Alam | MIT License | https://github.com/khizaralamk/iglasshover */
-import{c as n}from"./chunk-LBQGFHXT.js";import{useEffect as r,useRef as l}from"react";function u({refreshKey:t,...s}){let e=l(null);return r(()=>(e.current=n(s),()=>{e.current?.destroy(),e.current=null}),[]),r(()=>{e.current?.set(s)},[JSON.stringify(s)]),r(()=>{e.current?.refresh()},[t]),null}var f=u;export{u as GlassLens,f as default};
+import{c as n}from"./chunk-65VCX5BN.js";import{useEffect as r,useRef as l}from"react";function u({refreshKey:t,...s}){let e=l(null);return r(()=>(e.current=n(s),()=>{e.current?.destroy(),e.current=null}),[]),r(()=>{e.current?.set(s)},[JSON.stringify(s)]),r(()=>{e.current?.refresh()},[t]),null}var f=u;export{u as GlassLens,f as default};

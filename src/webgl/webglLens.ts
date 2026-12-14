@@ -68,6 +68,7 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
   let raf = 0, idleRaf = 0, lastScroll = 0, dead = false, lost = false
   let maxDpr = o.lowPower ? 1 : 2 // sharpness cap; lowered when the machine can't keep up
   const pace = new Pace()
+  let starved = !!o.lowPower // the machine is busy: spend less on painting ahead
   const wake = () => { if (!raf && !dead && !lost) raf = requestAnimationFrame(frame) }
   // when calm, paint the rest of the screen ahead of time, nearest the lens first, ~4ms per frame
   const idle = () => { if (!idleRaf && !dead && !lost) idleRaf = requestAnimationFrame(idleStep) }
@@ -78,14 +79,15 @@ export function webglLens(o: GlassOptions): LensRenderer | null {
     for (let j = 0; j < grid.rows; j++) for (let i = 0; i < grid.cols; i++) if (!grid.ok[j * grid.cols + i]) todo.push([i, j, (i - ci) ** 2 + (j - cj) ** 2])
     if (!todo.length) return
     todo.sort((p, q) => p[2] - q[2])
-    for (const [i, j] of todo) { paintTile(i, j); if (performance.now() - t0 > 4) break }
+    for (const [i, j] of todo) { paintTile(i, j); if (performance.now() - t0 > (starved ? 1.5 : 4)) break }
     idleRaf = requestAnimationFrame(idleStep)
   }
 
   function frame(now: number) {
     raf = 0
     if (dead || lost) return
-    if (pace.tick(now) && maxDpr > 1) maxDpr = maxDpr > 1.5 ? 1.5 : 1 // fewer pixels to paint, upload and shade
+    // Can't keep up: fewer pixels to paint, upload and shade. 2 -> 1.5 -> 1 -> 0.75 (soft, but it keeps moving).
+    if (pace.tick(now) && maxDpr > 0.75) { maxDpr = maxDpr > 1.5 ? 1.5 : maxDpr > 1 ? 1 : 0.75; starved = true }
     const moving = f.step(o.wobble, o.follow)
     const u0 = unitPx(o), u = u0 * f.scale
     const hx = PILL.hx * u, hy = PILL.hy * u, rr = Math.min(hx, hy)

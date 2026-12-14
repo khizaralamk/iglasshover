@@ -74,4 +74,4 @@ Everything the WebGL lens can show lives in `paintPage.ts`. To support a new thi
 - **Batching.** A mutation batch touching more than 60 elements repaints everything instead of measuring each one.
 - **Recovery.** A lost WebGL context is rebuilt; `destroy()` releases the context straight away and nothing runs after it.
 - **Server-safe import.** Nothing touches `document` until `createGlassLens()` is called.
-- **Self-pacing.** `Pace` flags a window of frames that was mostly under ~30 fps. The SVG renderer answers by dropping the colour split (three filter passes become one), then asks the controller to switch to WebGL (`onSlow`). The WebGL renderer answers by lowering its pixel ratio from 2 to 1.5 to 1. `lowPower` starts at the light end.
+- **Self-pacing.** `Pace` flags a window of frames that was mostly under ~30 fps. The SVG renderer answers by dropping the colour split (three filter passes become one), then asks the controller to switch to WebGL (`onSlow`). The WebGL renderer answers by lowering its pixel ratio from 2 to 1.5 to 1 to 0.75, and spending less time painting tiles ahead. `lowPower` starts at the light end.

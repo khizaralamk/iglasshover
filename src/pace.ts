@@ -14,8 +14,8 @@ export class Pace {
     if (!dt || dt > 250) return false // first frame, or the loop had stopped: not a measurement
     this.seen++
     if (dt > 34) this.slow++
-    if (this.seen < 36) return false
-    const bad = this.slow >= 18
+    if (this.seen < 24) return false // under half a second: react before it feels broken
+    const bad = this.slow >= 10
     this.seen = this.slow = 0
     return bad
   }
