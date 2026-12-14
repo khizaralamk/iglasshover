@@ -14,7 +14,7 @@
 
 Works in Chrome, Edge, Safari and Firefox · Zero dependencies · ~25 KB · Vanilla JS + React
 
-![iglasshover lens magnifying a headline](https://raw.githubusercontent.com/khizaralamk/iglasshover/main/docs/preview.png)
+![iglasshover lens magnifying a headline](https://unpkg.com/iglasshover/docs/preview.jpg)
 
 </div>
 
